@@ -1,15 +1,7 @@
 {
   "rules": {
-    // thread・report は Firestore（threads・reports。firestore.rules）へ移した。
-    // ここは移行の前のデータで、戻すときのために残している。書き込みは許さない
+    // thread・report は 2026-12 に Firestore（threads・reports。firestore.rules）へ移した。
+    // ここに残っているのは移行の前のデータで、戻すときのために残している。サイトからは読み書きしない
     // （ルールが無いところは拒否される。Cloud Functions は Admin SDK なのでルールに関係なく読み書きできる）。
-    "report": {
-      ".read": false
-    },
-    "thread": {
-      // 移行の間、サイトは Firestore に無い動画をここから読む
-      ".read": true,
-      ".indexOn": ["update"]
-    }
   }
 }

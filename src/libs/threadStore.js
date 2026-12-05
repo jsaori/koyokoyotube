@@ -1,7 +1,6 @@
 import { addDoc, collection, doc, getDoc, runTransaction, serverTimestamp } from "firebase/firestore";
-import { get, ref } from "firebase/database";
 
-import { firestore, realtimedb } from "./InitFirebase";
+import { firestore } from "./InitFirebase";
 import { toDocument, toThread } from "./threadShape.mjs";
 
 export { toThread };
@@ -11,8 +10,7 @@ export { toThread };
  *
  * Firestore では実況スレURLを文字列の配列 urls で持ち、画面では threads: [{url}] として扱う。
  *
- * 移行の間は、Firestore に無い動画を Realtime Database の thread から読む（書き込みは Firestore だけ）。
- * Realtime Database の thread・report はルールで書き込みを止めてある。
+ * 2026-12 に Realtime Database の thread・report から移した（RTDB のデータは戻すときのために残してあり、読み書きしない）。
  */
 export const THREADS = "threads";
 export const REPORTS = "reports";
@@ -41,10 +39,8 @@ export function versionOf(snapshot) {
  */
 export async function getThread(videoId) {
   const snapshot = await getDoc(threadDoc(videoId));
-  if (snapshot.exists()) return { thread: toThread(snapshot.data()), version: versionOf(snapshot) };
-  // 移行の間のつなぎ: Firestore に写す前の登録
-  const legacy = await get(ref(realtimedb, `thread/${videoId}`));
-  return { thread: legacy.val(), version: null };
+  if (!snapshot.exists()) return { thread: null, version: null };
+  return { thread: toThread(snapshot.data()), version: versionOf(snapshot) };
 }
 
 /**
