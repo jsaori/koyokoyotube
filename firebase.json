@@ -12,5 +12,17 @@
         "destination": "/index.html"
       }
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": [
+    {
+      "bucket": "koyokoyotube.appspot.com",
+      "rules": "storage.rules"
+    }
+  ],
+  "database": {
+    "rules": "database.rules.json"
   }
 }
