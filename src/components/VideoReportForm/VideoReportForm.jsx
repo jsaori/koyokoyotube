@@ -4,22 +4,13 @@ import { Dialog, DialogContent, DialogContentText, DialogTitle, FormControlLabel
 import { Controller, useForm } from "react-hook-form";
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useUpdateRealtimeDB } from "../../hooks/useRealtimeDB";
+import { addReport } from "../../libs/threadStore";
 import { FormCommitButton } from "../shared/StyledComponents";
 
 const CommitButton = FormCommitButton;
 
-// 一意のIDを生成
-function createUuid(){
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(a) {
-      let r = (new Date().getTime() + Math.random() * 16)%16 | 0, v = a === 'x' ? r : ((r & 0x3) | 0x8);
-      return v.toString(16);
-   });
-}
-
 export const VideoReportForm = memo((props) => {
   const {onClose, open, youtubeid} = props;
-  const uuid = createUuid();
 
   // 動画コメント報告クライアントバリデーションルール
   const schema = yup.object({
@@ -42,14 +33,17 @@ export const VideoReportForm = memo((props) => {
   });
 
   // フォームの送信処理
-  const [, updateThreadData] = useUpdateRealtimeDB();
   const [openSnack, setOpenSnack] = useState(false);
-  const onSubmit = (data) => {
-    const json = {};
-    json.youtubeid = youtubeid;
-    json.reportno = data.report;
-    updateThreadData(`/report/${uuid}`, json);
+  const [snackMessage, setSnackMessage] = useState("報告が送信されました");
+  const onSubmit = async (data) => {
     handleClose();
+    try {
+      await addReport(youtubeid, Number(data.report));
+      setSnackMessage("報告が送信されました");
+    } catch (error) {
+      console.error("Failed to send report:", error);
+      setSnackMessage("報告の送信に失敗しました");
+    }
     setOpenSnack(true);
   }
   const handleCloseSnack = () => {
@@ -112,7 +106,7 @@ export const VideoReportForm = memo((props) => {
         autoHideDuration={3000}
         open={openSnack}
         onClose={handleCloseSnack}
-        message="報告が送信されました"
+        message={snackMessage}
       />
     </>
   )

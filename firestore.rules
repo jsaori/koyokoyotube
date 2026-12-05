@@ -16,5 +16,56 @@ service cloud.firestore {
       // 作成・削除はサーバー側（Firebase Admin SDK）のみ
       allow create, delete: if false;
     }
+
+    // スレッドの登録（動画ごとの実況スレURL）。サイトが書き、koyokoyofunctions が処理して update を false にする。
+    // 以前の Realtime Database の thread の制約（項目・型・長さ・件数・update は true だけ）を引き継ぐ。
+    match /threads/{videoId} {
+      // 1件の読み込み（登録画面）と、処理待ち（update == true）の一覧だけを許す
+      allow get: if true;
+      allow list: if resource.data.update == true;
+      allow create, update: if videoId.matches('^[A-Za-z0-9_-]{11}$')
+                            && isValidThread(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 動画コメントの報告。書くだけ（読むのは管理者だけ）で、作ったあとは変えられない。
+    match /reports/{reportId} {
+      allow create: if request.resource.data.keys().hasOnly(['youtubeid', 'reportno', 'createdAt'])
+                    && request.resource.data.keys().hasAll(['youtubeid', 'reportno', 'createdAt'])
+                    && request.resource.data.youtubeid is string
+                    && request.resource.data.youtubeid.size() == 11
+                    && request.resource.data.reportno is int
+                    && request.resource.data.reportno >= 0
+                    && request.resource.data.reportno <= 2
+                    && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Realtime Database からの移行の結果（件数だけ）。移行が終わったら消す。
+    match /migrations/{migrationId} {
+      allow get: if true;
+    }
+
+    function isValidThread(data) {
+      return data.keys().hasOnly(['simul', 'simulDatetime', 'urls', 'update', 'channelId', 'updatedAt'])
+          && data.keys().hasAll(['simul', 'simulDatetime', 'urls', 'update', 'channelId', 'updatedAt'])
+          && data.simul is bool
+          && data.simulDatetime is string && data.simulDatetime.size() <= 50
+          && data.update == true
+          && data.channelId is string && data.channelId.size() <= 50
+          && data.updatedAt == request.time
+          && isValidUrls(data.urls);
+    }
+
+    // 実況スレURLは1〜50件、1件1〜100文字（空白を含まない）の文字列。
+    // ルールには繰り返しが無く、1件ずつ並べて検査すると式の評価の上限（1,000）を超えるので、
+    // 空白でつないだ文字列を正規表現で検査し、空白で分け直したものが元と同じこと（すべて文字列で、空白を含まない）を確かめる。
+    function isValidUrls(urls) {
+      return urls is list
+          && urls.size() >= 1
+          && urls.size() <= 50
+          && urls.join(' ').matches('[^\\s]{1,100}( [^\\s]{1,100})*')
+          && urls.join(' ').split(' ') == urls;
+    }
   }
 }

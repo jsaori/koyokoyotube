@@ -50,6 +50,11 @@ npm run build
 - GCP のインフラ（Workload Identity 連携、デプロイ用サービスアカウントとその権限、API の有効化、バケットやデータベースの入れ物など）は、別の非公開リポジトリ（`yamayo-c/gcp-infra`）が Terraform で管理しています。gcloud やコンソールで直接は変えません。デプロイの対象を増やすなどで権限や API が足りなくなったときは、先にそちらを変えて反映してから、このリポジトリを変えます。
 - Storage のバケットは `firebase.json` に明示しています（既定のバケットを Firebase CLI に問い合わせさせないため。問い合わせには別の権限が要ります）。
 
+### データ
+
+- 実況スレの登録は Firestore の `threads/{動画ID}`、動画の報告は `reports` に書きます（`src/libs/threadStore.js`。ルールは `firestore.rules`）。登録は Cloud Functions（koyokoyofunctions）が処理します。
+- 以前は Realtime Database の `thread`・`report` に書いていました。移行のあいだは、Firestore に無い登録をそこから読みます。Realtime Database のルールでは、`thread`・`report` への書き込みを止めています。
+
 ### 手動デプロイ
 
 プロジェクトの権限を持つアカウントでログインした Firebase CLI から実行します。

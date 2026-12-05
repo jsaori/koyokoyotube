@@ -12,7 +12,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup'
 
-import { useGetRealtimeDB, useUpdateRealtimeDB } from "../../hooks/useRealtimeDB";
+import { getThread, saveThread, ThreadConflictError } from "../../libs/threadStore";
 import { getVideoTitle, getChannelId } from "../../libs/initYoutube";
 import { FormCommitButton } from "../shared/StyledComponents";
 import { triggerProcessComments } from "../../libs/cloudFunctionsService";
@@ -156,12 +156,18 @@ export const RegistThread = memo(({ sx, defaultYoutubeURL="" }) => {
   const [deletedThreadIndices, setDeletedThreadIndices] = useState(new Set());
 
   // フォーム送信処理
-  const [sending, updateThreadData] = useUpdateRealtimeDB();
+  const [sending, setSending] = useState(false);
   const [openSnack, setOpenSnack] = useState(false);
   const [snackMessage, setSnackMessage] = useState("入力が送信されました");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const onSubmit = async (data) => {
+    // 登録済みの情報を読めていなければ、上書きで消さないよう送信しない
+    if (registeredLoadFailed) {
+      setSnackMessage("登録済みの情報を読み込めませんでした。時間をおいて再度お試しください");
+      setOpenSnack(true);
+      return;
+    }
     setIsSubmitting(true);
     // 編集されたスレッドのバリデーション
     for (const thread of editedThreadsMap.values()) {
@@ -178,7 +184,7 @@ export const RegistThread = memo(({ sx, defaultYoutubeURL="" }) => {
 
     const json = {};
     json.simul = data.simul ?? false;
-    json.simulDatetime = data.simul ? data.simuldatetime : "";
+    json.simulDatetime = data.simul ? (data.simuldatetime ?? "") : "";
 
     // 削除されていない、かつ編集されていないスレッド（そのまま保持）
     const uneditedThreads = registeredData.threads.filter((_, index) => 
@@ -209,28 +215,35 @@ export const RegistThread = memo(({ sx, defaultYoutubeURL="" }) => {
     }
     
     json.channelId = channelId;
-    
+
+    // Firestoreに登録（新規登録 or 更新）
+    setSending(true);
     try {
-      // Realtime Databaseに登録（新規登録 or 更新）
-      await updateThreadData(`/thread/${youtubeId}`, json);
-      
-      // Realtime Database登録後、Cloud FunctionsのHTTPエンドポイントを呼び出す
+      await saveThread(youtubeId, json, registeredVersion);
+    } catch (error) {
+      if (error instanceof ThreadConflictError) {
+        // 読み込んだあとに登録が更新された（処理の完了を含む）。読み直してもらう
+        setSnackMessage("登録済みの情報が更新されていました。読み込み直したので、もう一度送信してください");
+        setReloadKey((key) => key + 1);
+      } else {
+        console.error("Failed to save thread:", error);
+        setSnackMessage("送信に失敗しました");
+      }
+      setOpenSnack(true);
+      setIsSubmitting(false);
+      setSending(false);
+      return;
+    }
+    setSending(false);
+
+    try {
+      // 登録後、Cloud FunctionsのHTTPエンドポイントを呼び出す
       await triggerProcessComments(youtubeId);
       setSnackMessage("入力が送信されました（処理を開始しました）");
     } catch (error) {
-      // Realtime DatabaseまたはCloud Functionsのエラーを処理
-      if (error.message && error.message.includes("trigger processComments")) {
-        // Cloud Functionsの呼び出しに失敗しても、Realtime Databaseへの登録は成功しているため警告のみ
-        console.error("Failed to trigger processComments:", error);
-        setSnackMessage("入力が送信されました（処理の開始に失敗しましたが、登録は完了しています）");
-      } else {
-        // Realtime Databaseへの登録に失敗した場合
-        console.error("Failed to update Realtime Database:", error);
-        setSnackMessage("送信に失敗しました");
-        setOpenSnack(true);
-        setIsSubmitting(false);
-        return;
-      }
+      // Cloud Functionsの呼び出しに失敗しても、登録は成功しているため警告のみ
+      console.error("Failed to trigger processComments:", error);
+      setSnackMessage("入力が送信されました（処理の開始に失敗しましたが、登録は完了しています）");
     }
     
     // 送信後フォームのリセットを行う
@@ -334,17 +347,38 @@ export const RegistThread = memo(({ sx, defaultYoutubeURL="" }) => {
   }, [watchYoutubeURL]);
 
   // Youtube動画IDに紐付く実況情報を取得
-  const [registeredData, getRegisteredData, resetRegisteredData] = useGetRealtimeDB({threads: []});
+  const [registeredData, setRegisteredData] = useState({threads: []});
+  // 読み込んだ登録の版（書き込み時に、読んだあとで更新されていないかを確かめる）
+  const [registeredVersion, setRegisteredVersion] = useState(null);
+  const [registeredLoadFailed, setRegisteredLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     if (sending || isSubmitting) return;
+    setRegisteredLoadFailed(false);
     // 動画Id未登録なら情報リセット
     if (youtubeId === "") {
-      resetRegisteredData({threads: []});
-    } else {
-      // 動画Idから実況情報問い合せ
-      getRegisteredData(`/thread/${youtubeId}`, {threads: []});
+      setRegisteredData({threads: []});
+      setRegisteredVersion(null);
+      return;
     }
-  }, [youtubeId, getRegisteredData, resetRegisteredData, sending, isSubmitting]);
+    // 動画Idから実況情報問い合せ
+    let cancelled = false;
+    getThread(youtubeId)
+      .then(({ thread, version }) => {
+        if (cancelled) return;
+        setRegisteredData(thread || {threads: []});
+        setRegisteredVersion(version);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error(`Failed to get thread for ${youtubeId}:`, error);
+        setRegisteredData({threads: []});
+        setRegisteredLoadFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [youtubeId, sending, isSubmitting, reloadKey]);
 
   // 実況情報更新時に設定される
   useEffect(() => {
