@@ -46,12 +46,8 @@ npm run build
   - プロバイダ：`projects/324746794599/locations/global/workloadIdentityPools/github-actions/providers/koyokoyotube`（このリポジトリの `refs/heads/master` だけを受け付けます）
   - サービスアカウント：`koyokoyotube-deploy@koyokoyotube.iam.gserviceaccount.com`
   - どちらもリポジトリ変数 `GCP_WORKLOAD_IDENTITY_PROVIDER` / `GCP_DEPLOY_SERVICE_ACCOUNT` に登録しています
-- デプロイ用サービスアカウントの権限（プロジェクト）：
-  - `roles/firebasehosting.admin`：Hosting のデプロイ。Firebase CLI が最初に確認する `firebase.projects.get` もこのロールに含まれます。
-  - `roles/serviceusage.serviceUsageConsumer`：Firebase CLI が API の呼び出しにプロジェクトを指定し（`serviceusage.services.use`）、API が有効かを確認する（`serviceusage.services.get`）ため。
-  - `roles/firebaserules.admin`：Firestore と Cloud Storage のルールのデプロイ（ruleset の作成とコンパイル確認、release の更新。ruleset の数が上限に達したときは Firebase CLI が古い ruleset を消します）。
-  - カスタムロール `koyokoyoDatabaseData`（`firebasedatabase.instances.get` / `firebasedatabase.instances.update` のみ）：Realtime Database のルールのデプロイ。インスタンスの情報を取得し、`/.settings/rules.json` を書き込みます。Realtime Database にはルールだけを書き換える権限がなく、データの書き込みと同じ `firebasedatabase.instances.update` が要ります。このロールは koyokoyofunctions の実行アカウント（`koyokoyofunctions-runtime`）と共用なので、権限を変えるときは両方への影響を確かめます。
-- デプロイ用アカウントには API を有効化する権限を与えていません。Firebase CLI が使う API は、あらかじめプロジェクトで有効にしておきます。
+- デプロイ用サービスアカウントには、Hosting とセキュリティルール 3 種のデプロイに要る権限だけを与えています。API を有効化する権限はないので、Firebase CLI が使う API はプロジェクトの側で有効にしてあります。
+- GCP のインフラ（Workload Identity 連携、デプロイ用サービスアカウントとその権限、API の有効化、バケットやデータベースの入れ物など）は、別の非公開リポジトリ（`yamayo-c/gcp-infra`）が Terraform で管理しています。gcloud やコンソールで直接は変えません。デプロイの対象を増やすなどで権限や API が足りなくなったときは、先にそちらを変えて反映してから、このリポジトリを変えます。
 - Storage のバケットは `firebase.json` に明示しています（既定のバケットを Firebase CLI に問い合わせさせないため。問い合わせには別の権限が要ります）。
 
 ### 手動デプロイ
