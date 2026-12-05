@@ -1,4 +1,4 @@
-name: Deploy to Firebase Hosting
+name: Deploy to Firebase
 
 on:
   push:
@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
+
+# 本番へのデプロイを1本ずつ順に実行する（続けて push したときに古い版が後から反映されないように）。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
 
 jobs:
   build_and_deploy:
@@ -53,6 +58,8 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
 
-      - name: Deploy to Firebase Hosting
+      # Hosting とセキュリティルール（Firestore・Cloud Storage・Realtime Database）をデプロイする。
+      # Firestore はルールだけ（インデックスはリポジトリで管理していないので触れない）。
+      - name: Deploy to Firebase (Hosting and security rules)
         if: github.event_name != 'pull_request'
-        run: npx --yes firebase-tools@15 deploy --only hosting --project koyokoyotube --non-interactive
+        run: npx --yes firebase-tools@15 deploy --only hosting,firestore:rules,storage,database --project koyokoyotube --non-interactive

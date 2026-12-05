@@ -1,0 +1,497 @@
+{
+  "rules": {
+    // For requests to access the 'report' node...
+    "report": {
+      ".read": false,
+      "$reportid": {
+        ".validate": "newData.hasChildren(['youtubeid', 'reportno'])",
+        "youtubeid": {
+          ".write": "!data.exists()",
+          ".validate": "(newData.isString() && newData.val().length === 11)"
+        },
+        "reportno": {
+          ".write": "!data.exists()",
+          ".validate": "(newData.isNumber() && newData.val() >= 0 && newData.val() <= 2)"
+        }
+      } 
+    },
+    // For requests to access the 'thread' node...
+    "thread": {
+      ".read": true, 
+      ".indexOn": ["update"],
+      "$video": {                
+        ".validate": "newData.hasChildren(['simul', 'simulDatetime', 'threads', 'update', 'channelId'])",
+        "simul": {    
+          ".write": true,
+          ".validate": "newData.isBoolean()"
+        },
+        "simulDatetime": {
+          ".write": true,
+          ".validate": "(newData.isString() && newData.val().length <= 50)"
+        },
+        "update": {
+          ".write": true,
+          ".validate": "(newData.isBoolean() && newData.val() === true)"
+        },
+        "channelId": {
+          ".write": true,
+          ".validate": "(newData.isString() && newData.val().length <= 50)"
+        },
+        "threads": {
+          ".write": "newData.hasChildren()",
+          "0" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "1" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "2" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "3" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "4" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "5" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "6" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "7" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "8" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "9" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "10" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "11" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "12" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "13" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "14" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "15" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "16" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "17" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "18" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "19" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "20" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "21" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "22" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "23" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "24" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "25" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "26" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "27" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "28" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "29" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "30" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "31" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "32" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "33" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "34" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "35" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "36" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "37" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "38" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "39" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "40" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "41" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "42" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "43" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "44" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "45" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "46" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "47" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "48" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "49" : {
+            ".validate": "newData.hasChildren(['url'])",
+            "url": {
+              ".validate": "(newData.isString() && newData.val().length <= 100)"
+            },
+            "cache": {
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "$other" : { ".validate": false }
+        }
+      }
+    }    
+  }
+}
