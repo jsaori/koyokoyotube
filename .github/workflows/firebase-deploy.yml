@@ -8,6 +8,11 @@ on:
     branches: [master]
   workflow_dispatch:
 
+# 本番へのデプロイを1本ずつ順に実行する（続けて push したときに古い版が後から反映されないように）。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
