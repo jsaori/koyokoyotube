@@ -2,7 +2,8 @@
 
 ## GitHub
 
-- このリポジトリのオーナーは `jsaori`。`gh` と git のリモート操作（fetch / pull / push）は `jsaori` アカウントで行う。
+- このリポジトリのオーナーは `jsaori`。PC の手元の作業コピーでは、`gh` と git のリモート操作（fetch / pull / push）を `jsaori` アカウントで行う。
+- このプロジェクトのスレッド（claude.ai のプロジェクト）では、共同編集者（write）の `yamayo-c` として clone・push・PR の作成をする。PR の作成者も `yamayo-c` になる。
 - `master` への push（PR のマージを含む）で、本番デプロイ（Firebase Hosting とセキュリティルール 3 種）が走る（`.github/workflows/firebase-deploy.yml`）。ドキュメントだけの変更でもデプロイされる。
 
 ## インフラ（GCP）
