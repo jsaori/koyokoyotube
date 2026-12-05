@@ -53,7 +53,7 @@ npm run build
 ### データ
 
 - 実況スレの登録は Firestore の `threads/{動画ID}`、動画の報告は `reports` に書きます（`src/libs/threadStore.js`。ルールは `firestore.rules`）。登録は Cloud Functions（koyokoyofunctions）が処理します。
-- 以前は Realtime Database の `thread`・`report` に書いていました。移行のあいだは、Firestore に無い登録をそこから読みます。Realtime Database のルールでは、`thread`・`report` への書き込みを止めています。
+- 以前は Realtime Database の `thread`・`report` に書いていました（2026-12 に Firestore へ移行）。Realtime Database のデータは戻すときのために残してあり、ルールでサイトからの読み書きを止めています。
 
 ### 手動デプロイ
 

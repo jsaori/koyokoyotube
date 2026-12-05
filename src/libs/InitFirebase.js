@@ -1,7 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getStorage } from "firebase/storage";
-import { getDatabase } from "firebase/database";
 import { getAnalytics } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
 
@@ -21,5 +20,4 @@ const app = initializeApp(firebaseConfig);
 
 export const analytics = getAnalytics(app);
 export const firestorage = getStorage(app);
-export const realtimedb = getDatabase(app);
 export const firestore = getFirestore(app);
