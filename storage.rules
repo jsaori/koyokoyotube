@@ -1,8 +1,11 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
+    // 公開用のデータ（data/comments・data/playlist・data/video）は誰でも読める。
+    // 書き込みは Cloud Functions（koyokoyofunctions）と koyokoyoimages が Admin SDK で行うので、ここでは許可しない。
+    match /data/{allPaths=**} {
       allow read;
     }
+    // それ以外のパス（internal/ など）は、どこにも一致しないので読み書きとも拒否される。
   }
 }
