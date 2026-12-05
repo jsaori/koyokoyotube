@@ -3,7 +3,7 @@ import React, { memo, useEffect, useState, useRef } from "react";
 import styled from "@emotion/styled";
 import { Box, Card, CardContent, Link, Typography } from "@mui/material";
 
-import { useRealtimeDBListener } from "../../hooks/useRealtimeDB";
+import { usePendingThreads } from "../../hooks/usePendingThreads";
 import { getVideoTitle } from "../../libs/initYoutube";
 
 //#region ユーザー定義スタイルコンポーネント
@@ -36,7 +36,7 @@ const ThreadUrlTypography = styled(Typography)({
  */
 export const PendingThread = memo(({ sx }) => {
   // 登録待ち情報取得
-  const [pendingData] = useRealtimeDBListener({"": {threads: []}}, "/thread", "update", true);
+  const pendingData = usePendingThreads();
   // タイトル
   const [titles, setTitles] = useState({});
   // 既にタイトル取得済みのキーを追跡（APIリクエストの重複を防ぐ）
