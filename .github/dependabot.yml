@@ -1,0 +1,36 @@
+# 依存パッケージの更新を月 1 回まとめて提案する。
+# - npm: マイナー・パッチは 1 本の PR、メジャーは壊れやすいので別の 1 本の PR にまとめる。
+# - cooldown: 公開から 7 日たった版だけを提案する（公開直後に乗っ取られた版を避ける）。
+#   セキュリティアップデート（脆弱性の修正）には cooldown はかからない。
+# マージすると本番デプロイが走るので、PR の CI を確かめてからマージする。
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+      npm-major:
+        update-types: [major]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns: ["*"]
