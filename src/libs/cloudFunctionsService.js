@@ -1,5 +1,23 @@
 import axios from "axios";
+import { getToken } from "firebase/app-check";
 import { CLOUD_FUNCTIONS_URL } from "./constants";
+import { appCheck } from "./InitFirebase";
+
+/**
+ * App Check のトークンのヘッダーを作る。App Check が無い（開発のビルド）か、トークンを取れなかったときは付けない
+ * （関数は今はトークンの有無を記録するだけで、拒否しない）。
+ * @returns {Promise<Record<string, string>>}
+ */
+const appCheckHeaders = async () => {
+  if (!appCheck) return {};
+  try {
+    const { token } = await getToken(appCheck, false);
+    return { 'X-Firebase-AppCheck': token };
+  } catch (error) {
+    console.warn('Failed to get App Check token:', error.message);
+    return {};
+  }
+};
 
 /**
  * Cloud FunctionsのHTTPエンドポイントを呼び出す（リトライ付き）
@@ -17,6 +35,7 @@ export const triggerProcessComments = async (videoId, maxRetries = 3, retryDelay
         timeout: 30000, // 30秒タイムアウト
         headers: {
           'Content-Type': 'application/json',
+          ...await appCheckHeaders(),
         },
       });
 
