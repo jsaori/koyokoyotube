@@ -1,0 +1,48 @@
+# CodeQL でコードの脆弱性を検査する（公開リポジトリなので無料で使える）。
+# - 対象: サイトの JavaScript と、GitHub Actions のワークフロー。
+# - いつ: master への push、master への PR、毎週月曜の朝（新しい検査ルールで既存のコードを見直す）。
+# - 結果: リポジトリの Security タブの Code scanning に出る。デプロイには関わらない。
+name: CodeQL
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: "17 21 * * 0" # 月曜 6:17（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
