@@ -88,7 +88,7 @@ export const RegistThread = memo(({ sx, defaultYoutubeURL="" }) => {
       .required(),
     simuldatetime: yup
       .string()
-      .when('simul', (simul, schema) => {
+      .when('simul', ([simul], schema) => {
         return simul ? schema.required("開始時間 は必須です") : schema
       }),
     threads: yup
