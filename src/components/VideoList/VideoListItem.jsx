@@ -3,7 +3,8 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import styled from "@emotion/styled";
 import { Box, IconButton, ListItem, ListItemButton, ListItemText, useMediaQuery, useTheme } from "@mui/material";
-import { format, intervalToDuration } from "date-fns";
+import { format } from "date-fns";
+import { formatVideoDuration } from "../../libs/videoDuration.mjs";
 import ChatIcon from '@mui/icons-material/Chat';
 import AppRegistrationIcon from '@mui/icons-material/AppRegistration';
 import { LazyLoadImage } from "react-lazy-load-image-component";
@@ -137,14 +138,7 @@ export const VideoListItem = memo(({ sx, videoId, videoTitle, publishedAt, start
 
 
   // 動画時間文字列
-  const videoDuration = intervalToDuration({ start: 0, end: duration * 1000 });
-  const durationString = Object.keys(videoDuration).filter(key => key === 'minutes' || key === 'seconds' || videoDuration[key] !== 0).map((key) => {
-    if (key === 'minutes' || key === 'seconds') {
-      return ('00' + videoDuration[key]).slice(-2);
-    } else {
-      return videoDuration[key];
-    }
-  }).join(':');
+  const durationString = formatVideoDuration(duration);
 
   const [openDialog, setOpenDialog] = useState(false);
   const handleClickOpen = () => {
