@@ -21,9 +21,12 @@ REACT_APP_FIREBASE_STORAGE_BUCKET=
 REACT_APP_FIREBASE_SENDER_ID=
 REACT_APP_FIREBASE_APP_ID=
 REACT_APP_FIREBASE_MEASUREMENT_ID=
+REACT_APP_RECAPTCHA_SITE_KEY=
 ```
 
 Vite でビルドします。REACT_APP_ で始まる変数は公開設定としてビルド時に埋め込まれます。
+
+`REACT_APP_RECAPTCHA_SITE_KEY` は App Check（reCAPTCHA）のサイトキーで、本番のビルド（`npm run build`）のときだけ使います。開発サーバーでは App Check を初期化しません。
 
 ### ビルドコマンド
 
