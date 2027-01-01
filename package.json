@@ -6,23 +6,23 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@hookform/resolvers": "^7.0.13",
+    "@hookform/resolvers": "^7.0.29",
     "@mui/icons-material": "^5.18.0",
     "@mui/material": "^5.18.0",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "date-fns": "^4.4.0",
-    "firebase": "^13.5.0",
-    "html-react-parser": "^6.1.12",
+    "firebase": "^13.5.1",
+    "html-react-parser": "^6.1.13",
     "konva": "^10.14.0",
     "query-string": "^10.0.1",
     "react": "^18.3.1",
     "react-color": "^2.19.3",
     "react-dom": "^18.3.1",
     "react-full-screen": "^1.1.1",
-    "react-hook-form": "^7.93.0",
+    "react-hook-form": "^7.94.0",
     "react-konva": "^18.2.16",
     "react-lazy-load-image-component": "^1.6.3",
-    "react-router-dom": "^7.18.7",
+    "react-router-dom": "^7.18.8",
     "react-use-measure": "^2.1.7",
     "react-virtualized-auto-sizer": "^1.0.26",
     "react-window": "^1.8.11",
@@ -48,8 +48,8 @@
     ]
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.3.1",
-    "vite": "^8.3.5"
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.7"
